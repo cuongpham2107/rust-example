@@ -1,0 +1,17 @@
+[package]
+name = "learn-rust"
+version = "0.1.0"
+edition = "2021"
+
+[workspace]
+
+[dependencies]
+# Learning project — most sections use std only.
+# Some later sections require these crates. Uncomment as needed:
+# anyhow = "1"
+# thiserror = "2"
+# clap = { version = "4", features = ["derive"] }
+
+[[bin]]
+name = "learn-rust"
+path = "src/main.rs"

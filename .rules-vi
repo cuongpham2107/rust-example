@@ -1,0 +1,188 @@
+# Quy tắc lập trình Rust
+
+* Ưu tiên tính đúng đắn và rõ ràng của code. Tốc độ và hiệu năng là ưu tiên thứ hai trừ khi có yêu cầu khác.
+* Không viết comment tổ chức hoặc comment tóm tắt code. Comment chỉ nên được viết để giải thích "tại sao" code được viết theo cách nào đó trong trường hợp có lý do phức tạp / không rõ ràng.
+* Ưu tiên triển khai chức năng trong các file hiện có trừ khi đó là một thành phần logic mới. Tránh tạo nhiều file nhỏ.
+* Tránh sử dụng các hàm gây panic như `unwrap()`, thay vào đó hãy sử dụng cơ chế như `?` để truyền lỗi.
+* Cẩn thận với các thao tác như đánh chỉ mục (indexing) có thể gây panic nếu chỉ mục nằm ngoài phạm vi.
+* Không bao giờ âm thầm bỏ qua lỗi với `let _ =` trên các thao tác có thể thất bại. Luôn xử lý lỗi một cách phù hợp:
+  - Truyền lỗi với `?` khi hàm gọi nên xử lý chúng
+  - Sử dụng `.log_err()` hoặc tương tự khi bạn cần bỏ qua lỗi nhưng vẫn muốn ghi nhận
+  - Sử dụng xử lý lỗi tường minh với `match` hoặc `if let Err(...)` khi bạn cần logic tùy chỉnh
+  - Ví dụ: tránh `let _ = client.request(...).await?;` - thay vào đó hãy dùng `client.request(...).await?;`
+* Khi triển khai các thao tác async có thể thất bại, hãy đảm bảo lỗi được truyền lên tầng UI để người dùng nhận được phản hồi có ý nghĩa.
+* Không bao giờ tạo file với đường dẫn `mod.rs` - ưu tiên `src/some_module.rs` thay vì `src/some_module/mod.rs`.
+* Khi tạo crate mới, ưu tiên chỉ định đường dẫn gốc của thư viện trong `Cargo.toml` bằng `[lib] path = "...rs"` thay vì mặc định `lib.rs`, để duy trì tên nhất quán và mô tả (ví dụ: `gpui.rs` hoặc `main.rs`).
+* Tránh các bổ sung sáng tạo trừ khi được yêu cầu rõ ràng
+* Sử dụng từ đầy đủ cho tên biến (không viết tắt như "q" thay cho "queue")
+* Sử dụng variable shadowing để giới hạn phạm vi clone trong ngữ cảnh async, giảm thiểu thời gian sống của tham chiếu mượn.
+  Ví dụ:
+  ```rust
+  executor.spawn({
+      let task_ran = task_ran.clone();
+      async move {
+          *task_ran.borrow_mut() = true;
+      }
+  });
+  ```
+
+# Timer trong test
+
+* Trong GPUI test, ưu tiên sử dụng GPUI executor timer thay vì `smol::Timer::after(...)` khi bạn cần timeout, delay, hoặc để điều khiển `run_until_parked()`:
+  - Sử dụng `cx.background_executor().timer(duration).await` (hoặc `cx.background_executor.timer(duration).await` trong `TestAppContext`) để công việc được lập lịch trên GPUI dispatcher.
+  - Tránh `smol::Timer::after(...)` cho test timeout khi bạn dựa vào `run_until_parked()`, vì nó có thể không được GPUI scheduler theo dõi và có thể dẫn đến "nothing left to run" khi pumping.
+
+# GPUI
+
+GPUI là một UI framework đồng thời cung cấp các nguyên thủy cho quản lý trạng thái và đồng thời (concurrency).
+
+## Context
+
+Các loại Context cho phép tương tác với trạng thái toàn cục, window, entity và dịch vụ hệ thống. Chúng thường được truyền vào hàm dưới dạng tham số có tên `cx`. Khi một hàm nhận callback, chúng đứng sau tham số `cx`.
+
+* `App` là loại context gốc, cung cấp quyền truy cập vào trạng thái toàn cục và đọc/cập nhật entity.
+* `Context<T>` được cung cấp khi cập nhật một `Entity<T>`. Context này dereference thành `App`, vì vậy các hàm nhận `&App` cũng có thể nhận `&Context<T>`.
+* `AsyncApp` và `AsyncWindowContext` được cung cấp bởi `cx.spawn` và `cx.spawn_in`. Chúng có thể được giữ qua các điểm await.
+
+## `Window`
+
+`Window` cung cấp quyền truy cập vào trạng thái của cửa sổ ứng dụng. Nó được truyền vào hàm dưới dạng tham số có tên `window` và đứng trước `cx` khi có mặt. Nó được sử dụng để quản lý focus, dispatch action, vẽ trực tiếp, lấy trạng thái đầu vào của người dùng, v.v.
+
+## Entities
+
+Một `Entity<T>` là một handle đến trạng thái của loại `T`. Với `thing: Entity<T>`:
+
+* `thing.entity_id()` trả về `EntityId`
+* `thing.downgrade()` trả về `WeakEntity<T>`
+* `thing.read(cx: &App)` trả về `&T`.
+* `thing.read_with(cx, |thing: &T, cx: &App| ...)` trả về giá trị trả về của closure.
+* `thing.update(cx, |thing: &mut T, cx: &mut Context<T>| ...)` cho phép closure thay đổi trạng thái, và cung cấp một `Context<T>` để tương tác với entity. Nó trả về giá trị trả về của closure.
+* `thing.update_in(cx, |thing: &mut T, window: &mut Window, cx: &mut Context<T>| ...)` nhận một `AsyncWindowContext` hoặc `VisualTestContext`. Nó giống như `update` nhưng đồng thời cung cấp `Window`.
+
+Trong các closure, `cx` bên trong được cung cấp cho closure phải được sử dụng thay vì `cx` bên ngoài để tránh vấn đề với nhiều lần mượn (multiple borrows).
+
+Cố gắng cập nhật một entity trong khi nó đang được cập nhật phải được tránh vì điều này sẽ gây ra panic.
+
+`WeakEntity<T>` là một handle yếu. Nó có các phương thức `read_with`, `update`, và `update_in` hoạt động tương tự, nhưng luôn trả về `anyhow::Result` để chúng có thể thất bại nếu entity không còn tồn tại. Điều này có thể hữu ích để tránh rò rỉ bộ nhớ - nếu các entity có handle đệ quy lẫn nhau, chúng sẽ không bao giờ bị drop.
+
+## Đồng thời (Concurrency)
+
+Tất cả việc sử dụng entity và render UI diễn ra trên một luồng foreground duy nhất.
+
+`cx.spawn(async move |cx| ...)` chạy một async closure trên luồng foreground. Trong closure, `cx` là `&mut AsyncApp`.
+
+Khi `cx` bên ngoài là một `Context<T>`, việc sử dụng `spawn` thay vào đó trông giống như `cx.spawn(async move |this, cx| ...)`, trong đó `this: WeakEntity<T>` và `cx: &mut AsyncApp`.
+
+Để thực hiện công việc trên các luồng khác, `cx.background_spawn(async move { ... })` được sử dụng. Thường thì background task này được await bởi một foreground task sử dụng kết quả để cập nhật trạng thái.
+
+Cả `cx.spawn` và `cx.background_spawn` đều trả về một `Task<R>`, là một future có thể được await. Nếu task này bị drop, thì công việc của nó sẽ bị hủy. Để ngăn chặn điều này, một trong những cách sau phải được thực hiện:
+
+* Await task trong một ngữ cảnh async khác.
+* Detach task qua `task.detach()` hoặc `task.detach_and_log_err(cx)`, cho phép nó chạy vô thời hạn.
+* Lưu trữ task trong một trường, nếu công việc nên dừng lại khi struct bị drop.
+
+Một task không làm gì ngoài việc cung cấp một giá trị có thể được tạo bằng `Task::ready(value)`.
+
+## Elements
+
+Trait `Render` được sử dụng để render một trạng thái thành cây element được bố cục bằng flexbox layout. Một `Entity<T>` trong đó `T` triển khai `Render` đôi khi được gọi là "view".
+
+Ví dụ:
+
+```
+struct TextWithBorder(SharedString);
+
+impl Render for TextWithBorder {
+    fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+        div().border_1().child(self.0.clone())
+    }
+}
+```
+
+Vì `impl IntoElement for SharedString` tồn tại, nó có thể được sử dụng làm tham số cho `child`. `SharedString` được sử dụng để tránh sao chép chuỗi, và là `&'static str` hoặc `Arc<str>`.
+
+Các UI component được xây dựng chỉ để chuyển thành element có thể triển khai trait `RenderOnce`, tương tự như `Render`, nhưng phương thức `render` của nó nhận quyền sở hữu `self` và nhận `&mut App` thay vì `&mut Context<Self>`. Các loại triển khai trait này có thể sử dụng `#[derive(IntoElement)]` để sử dụng chúng trực tiếp làm children.
+
+Các phương thức style trên element tương tự như các phương thức được sử dụng bởi Tailwind CSS.
+
+Nếu một số thuộc tính hoặc children của cây element có điều kiện, `.when(condition, |this| ...)` có thể được sử dụng để chỉ chạy closure khi `condition` là true. Tương tự, `.when_some(option, |this, value| ...)` chạy closure khi `Option` có giá trị.
+
+## Sự kiện đầu vào (Input events)
+
+Trình xử lý sự kiện đầu vào có thể được đăng ký trên một element thông qua các phương thức như `.on_click(|event, window, cx: &mut App| ...)`.
+
+Thường thì các trình xử lý sự kiện sẽ muốn cập nhật entity đang ở trong `Context<T>` hiện tại. Phương thức `cx.listener` cung cấp điều này - cách sử dụng trông giống như `.on_click(cx.listener(|this: &mut T, event, window, cx: &mut Context<T>| ...)`.
+
+## Actions
+
+Actions được dispatch thông qua tương tác bàn phím của người dùng hoặc trong code qua `window.dispatch_action(SomeAction.boxed_clone(), cx)` hoặc `focus_handle.dispatch_action(&SomeAction, window, cx)`.
+
+Các action không có dữ liệu được định nghĩa bằng macro `actions!(some_namespace, [SomeAction, AnotherAction])`. Nếu không thì sử dụng macro derive `Action`. Doc comment trên action được hiển thị cho người dùng.
+
+Trình xử lý action có thể được đăng ký trên một element thông qua trình xử lý sự kiện `.on_action(|action, window, cx| ...)`. Giống như các trình xử lý sự kiện khác, điều này thường được sử dụng với `cx.listener`.
+
+## Notify
+
+Khi trạng thái của một view đã thay đổi theo cách có thể ảnh hưởng đến việc render của nó, nó nên gọi `cx.notify()`. Điều này sẽ khiến view được render lại. Nó cũng sẽ khiến bất kỳ callback observe nào được đăng ký cho entity với `cx.observe` được gọi.
+
+## Entity events
+
+Khi đang cập nhật một entity (`cx: Context<T>`), nó có thể phát ra một sự kiện bằng cách sử dụng `cx.emit(event)`. Entity đăng ký những sự kiện nào chúng có thể phát ra bằng cách khai báo `impl EventEmitter<EventType> for EntityType {}`.
+
+Các entity khác sau đó có thể đăng ký một callback để xử lý các sự kiện này bằng cách thực hiện `cx.subscribe(other_entity, |this, other_entity, event, cx| ...)`. Điều này sẽ trả về một `Subscription` hủy đăng ký callback khi bị drop. Thường thì `cx.subscribe` xảy ra khi tạo một entity mới và các subscription được lưu trữ trong trường `_subscriptions: Vec<Subscription>`.
+
+## Hướng dẫn build
+
+- Sử dụng `./script/clippy` thay vì `cargo clippy`
+
+# Vệ sinh Pull Request
+
+Khi một agent mở hoặc cập nhật pull request, nó phải:
+
+- Sử dụng tiêu đề PR rõ ràng, viết hoa đúng, ở dạng mệnh lệnh (ví dụ: `Fix crash in project panel`).
+- Tránh tiền tố conventional commit trong tiêu đề PR (`fix:`, `feat:`, `docs:`, v.v.).
+- Tránh dấu câu ở cuối tiêu đề PR.
+- Có thể tùy chọn thêm tiền tố tên crate khi một crate rõ ràng là phạm vi chính (ví dụ: `git_ui: Add history view`).
+- Bao gồm phần `Release Notes:` là phần cuối cùng trong nội dung PR.
+- Sử dụng một gạch đầu dòng dưới `Release Notes:`:
+  - `- Added ...`, `- Fixed ...`, hoặc `- Improved ...` cho các thay đổi hướng đến người dùng, hoặc
+  - `- N/A` cho các thay đổi chỉ liên quan đến tài liệu và các thay đổi không hướng đến người dùng khác.
+- Định dạng release notes chính xác với một dòng trống sau tiêu đề, ví dụ:
+
+```
+Release Notes:
+
+- N/A
+```
+
+# Điều tra Crash
+
+## Tích hợp Sentry
+- Prompt điều tra crash: `.factory/prompts/crash/investigate.md`
+- Prompt sửa crash: `.factory/prompts/crash/fix.md`
+- Lấy báo cáo crash: `script/sentry-fetch <issue-id>`
+- Tạo prompt điều tra từ crash: `script/crash-to-prompt <issue-id>`
+
+# Vệ sinh Rules
+
+Các file `.rules` này được đọc bởi mọi phiên agent. Hãy giữ cho chúng có giá trị cao.
+
+## Sau mỗi phiên agent
+Nếu bạn phát hiện một mẫu không rõ ràng có thể giúp ích cho các phiên sau này, hãy bao gồm tiêu đề **"Suggested .rules additions"** trong mô tả PR của bạn với văn bản đề xuất. **Không** chỉnh sửa `.rules` trực tiếp trong quá trình làm feature/fix thông thường. Người review quyết định những gì được merge.
+
+## Tiêu chuẩn cao cho rules mới
+Chỉnh sửa hoặc làm rõ các rules hiện có luôn được hoan nghênh. Rules mới phải đáp ứng **cả ba** tiêu chí:
+1. **Không rõ ràng** — người quen thuộc với codebase vẫn sẽ làm sai nếu không có rule.
+2. **Gặp lại nhiều lần** — nó xuất hiện nhiều hơn một lần (nhiều lần trong một phiên cũng được tính).
+3. **Đủ cụ thể để hành động** — một hướng dẫn cụ thể, không phải một nguyên tắc mơ hồ.
+
+Rules chỉ áp dụng cho một crate duy nhất thuộc về file `.rules` của crate đó, không phải thư mục gốc của repo.
+
+## Những gì KHÔNG nên đưa vào `.rules`
+Tránh mô tả kiến trúc của một crate (bố cục module, luồng dữ liệu, các loại chính). Những thứ này nhanh chóng lỗi thời và agent có thể thu thập chúng bằng cách đọc code. Rules nên là **bẫy để tránh**, không phải **bản đồ để đi theo**.
+
+## Không thêm vào một cách tùy tiện
+Rules xuất hiện từ các mẫu đã được xác thực, không phải từ quan sát một lần. Quy trình làm việc là:
+1. Agent ghi nhận một mẫu trong phiên làm việc.
+2. Nhóm xác thực mẫu trong quá trình code review.
+3. Một commit riêng biệt thêm rule với ngữ cảnh về *lý do* nó tồn tại.
