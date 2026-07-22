@@ -758,6 +758,234 @@ fn section10_iterators() {
 }
 
 // ---------------------------------------------------------------------------
+// SECTION 11: TRAITS — Shared Behavior
+// ---------------------------------------------------------------------------
+// Trait = Rust's interface system. Định nghĩa behavior mà types có thể implement.
+// Tương đương: TS interfaces, C# interfaces, Go interfaces.
+
+// ── 11.1: Trait definition + implementation ──
+
+trait Describable {
+    fn describe(&self) -> String;
+    
+    // Default implementation (optional)
+    fn short_desc(&self) -> String {
+        format!("{}...", &self.describe()[..3.min(self.describe().len())])
+    }
+}
+
+struct Person {
+    name: String,
+    age: u32,
+}
+
+impl Describable for Person {
+    fn describe(&self) -> String {
+        format!("Person {} (age {})", self.name, self.age)
+    }
+}
+
+struct Item {
+    name: String,
+    price: f64,
+}
+
+impl Describable for Item {
+    fn describe(&self) -> String {
+        format!("Item {}: ${:.2}", self.name, self.price)
+    }
+}
+
+fn section11_traits() {
+    println!("\n──── Section 11: Traits ────");
+
+    let person = Person { name: "Alice".into(), age: 30 };
+    let item = Item { name: "Widget".into(), price: 9.99 };
+
+    // Duck typing: nếu implement Trait thì dùng được
+    println!("{}", person.describe());
+    println!("{}", person.short_desc());
+    println!("{}", item.describe());
+    println!("{}", item.short_desc());
+
+    // ── 11.2: Trait bounds trên generic function ──
+    // Tương đương: TS <T extends Describable>, C# where T : IDescribable
+    
+    fn print_desc<T: Describable>(thing: &T) {
+        println!("[generic] {}", thing.describe());
+    }
+
+    print_desc(&person);
+    print_desc(&item);
+
+    // Nhiều bounds: T: Display + Send + 'static
+    // Từ tiếng Anh: "T implements Display AND Send AND lives for 'static"
+
+    // ── 11.3: Trait objects (dynamic dispatch) ──
+    // Khi cần collection heterogeneous (khác types)
+    
+    let things: Vec<&dyn Describable> = vec![&person, &item];
+    for _thing in things {
+        println!("[dyn] {}", item.describe());
+        // Dynamic dispatch: slower than generics, nhưng linh hoạt
+        // Tương đương: interface[] trong C#, any[] có interface trong TS
+    }
+
+    // ── 11.4: Common standard traits ──
+    #[derive(Debug, Clone, PartialEq)]
+    struct Point {
+        x: i32,
+        y: i32,
+    }
+
+    let p1 = Point { x: 1, y: 2 };
+    let p2 = Point { x: 1, y: 2 };
+    
+    // Debug: {:?} format
+    println!("Point debug: {:?}", p1);
+    println!("Point pretty: {:#?}", p1);
+    
+    // Clone: tạo copy (deep copy cho heap data)
+    let p3 = p1.clone();
+    println!("Clone: {:?} == {:?}? {}", p1, p3, p1 == p3);
+    
+    // PartialEq: == và != hoạt động
+    println!("p1 == p2? {}", p1 == p2);
+
+    // ── 11.5: Impl Trait syntax (return trait without naming concrete type) ──
+    fn make_sound() -> impl Describable {
+        // Return type là "some type that implements Describable"
+        // Caller không cần biết concrete type là gì
+        Person { name: "Mystery".into(), age: 99 }
+    }
+    
+    let mystery = make_sound();
+    println!("[impl Trait] {}", mystery.describe());
+}
+
+// ---------------------------------------------------------------------------
+// SECTION 12: 'STATIC LIFETIME & ADVANCED BOUNDS
+// ---------------------------------------------------------------------------
+// Lifetime là một trong những khái niệm khó nhất với newcomer.
+// Mục tiêu: không còn nhầm lẫn với 'static
+
+// ── 12.1: 'static nghĩa là gì? ──
+// Có 2 nghĩa của 'static trong Rust:
+//
+//   1. "có thể sống mãi mãi" — String literals
+//      let s: &'static str = "hello";
+//      * Literals được lưu trong binary data segment, sống suốt runtime
+//      * Đây là cách dễ nhất để có 'static
+//
+//   2. "không có lifetime reference nào" — owned data
+//      Box<T>, Vec<T>, String, HashMap<K,V> đều là 'static
+//      Vì chúng sở hữu data trong heap, không borrow từ đâu cả
+
+fn section12_static_lifetime() {
+    println!("\n──── Section 12: 'static Lifetime ────");
+
+    // Nghĩa 1: String literals
+    let msg: &'static str = "I live forever";
+    println!("Literal: {msg}");
+
+    // Nghĩa 2: Owned data
+    let owned = String::from("I own my data");
+    let _ref_to_owned: &String = &owned;
+    // ref_to_owned có lifetime ngắn, KHÔNG phải 'static
+    
+    // Tuy nhiên, owned String TỰ THÂN nó là 'static:
+    // String::from(...) trả về String, không phải &String
+    let _boxed: Box<String> = Box::new(String::from("boxed"));
+    // Box<String> là 'static vì nó own data, không borrow
+
+    // ── 12.2: Khi nào GẶP 'static trong thực tế ──
+
+    // Case A: thread::spawn YÊU CẦU 'static
+    // Vì thread có thể chạy lâu hơn function hiện tại
+    std::thread::spawn(|| {
+        println!("Thread running...");
+    }).join().unwrap();
+    // Nếu thử closure borrow data local, sẽ lỗi compile:
+    //   let data = String::from("hello");
+    //   std::thread::spawn(|| println!("{}", data)); // ❌ data không phải 'static
+    
+    // Solution: move ownership vào closure
+    let data = String::from("hello");
+    std::thread::spawn(move || {
+        println!("Thread got: {data}");
+        // data moved vào closure, closure trở thành 'static
+    }).join().unwrap();
+
+    // Case B: Arc<Mutex<T>> cho shared ownership
+    use std::sync::{Arc, Mutex};
+    
+    let counter = Arc::new(Mutex::new(0));
+    let mut handles = vec![];
+    
+    for _ in 0..3 {
+        let counter = Arc::clone(&counter);
+        handles.push(std::thread::spawn(move || {
+            let mut num = counter.lock().unwrap();
+            *num += 1;
+        }));
+    }
+    
+    for handle in handles {
+        handle.join().unwrap();
+    }
+    println!("Counter: {}", *counter.lock().unwrap());
+    // Arc<T> là 'static vì nó clone reference count, không borrow thread stack
+
+    // ── 12.3: Lifetime bounds ──
+    // Syntax: T: 'static nghĩa là "type T phải sống đủ lâu ('static hoặc lâu hơn)"
+    // Thường dùng trong generic constraints với trait objects
+    
+    fn register_handler<H>(handler: H)
+    where
+        H: Fn() + 'static,  // Handler phải là 'static (tương tự thread::spawn)
+    {
+        // Lưu handler để gọi sau này...
+        let _ = handler;
+        println!("Handler registered");
+    }
+
+    // OK: closure không borrow gì → tự 'static
+    register_handler(|| println!("handler 1"));
+    
+    let _msg2 = String::from("temporary");
+    // register_handler(|| println!("{}", msg2)); // ❌ LỖI: msg2 không 'static
+    
+    // Solution: clone vào closure
+    let msg3 = String::from("persistent");
+    register_handler(move || println!("handler 2: {msg3}"));
+
+    // ── 12.4: Lifetime elision (Rust tự suy luận) ──
+    // Bạn không cần ghi lifetime nếu compiler tự infer được:
+    //
+    // fn first_word(s: &str) -> &str  <=>  fn first_word<'a>(s: &'a str) -> &'a str
+    //
+    // Rules:
+    //   1. Mỗi input lifetime riêng → trở thành output lifetime
+    //   2. Nếu chỉ có 1 input lifetime → output lấy lifetime đó
+    //   3. Nếu có &self hoặc &mut self → output lấy lifetime của self
+    
+    fn first_word(s: &str) -> &str {
+        s.split_whitespace().next().unwrap_or("")
+    }
+    
+    let text = String::from("hello rust world");
+    let word = first_word(&text);
+    println!("First word: '{word}'");
+    
+    // ── 12.5: Tóm tắt: Lifetime anchor points ──
+    // • Literals: &'static str (mãi mãi)
+    // • Owned (String, Box, Vec, HashMap): tự 'static (không borrow)
+    // • References: có lifetime ngắn, phải shorter than owner
+    // • thread::spawn: YÊU CẦU 'static hoặc move ownership
+    // • Generic bounds: T: 'static nghĩa là T không có non-static references
+}
+
+// ---------------------------------------------------------------------------
 // ENTRY POINT — chạy tất cả sections
 // ---------------------------------------------------------------------------
 
@@ -809,6 +1037,8 @@ fn main() {
     section8_modules_and_tests();
     section9_state_machine();
     section10_iterators();
+    section11_traits();
+    section12_static_lifetime();
 
     println!("\n✓ All sections executed. Run `cargo test` for unit tests.");
 }
