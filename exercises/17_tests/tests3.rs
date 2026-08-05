@@ -29,13 +29,14 @@ mod tests {
         // TODO: Bài kiểm thử này nên kiểm tra xem hình chữ nhật có kích thước
         // mà chúng ta truyền vào hàm khởi tạo hay không.
         let rect = Rectangle::new(10, 20);
-        assert_eq!(todo!(), 10); // Kiểm tra chiều rộng
-        assert_eq!(todo!(), 20); // Kiểm tra chiều cao
+        assert_eq!(rect.width, 10); // Kiểm tra chiều rộng
+        assert_eq!(rect.height, 20); // Kiểm tra chiều cao
     }
 
     // TODO: Bài kiểm thử này nên kiểm tra xem chương trình có panic không khi
     // chúng ta cố tạo hình chữ nhật với chiều rộng âm.
     #[test]
+    #[should_panic]
     fn negative_width() {
         let _rect = Rectangle::new(-10, 10);
     }
@@ -43,6 +44,7 @@ mod tests {
     // TODO: Bài kiểm thử này nên kiểm tra xem chương trình có panic không khi
     // chúng ta cố tạo hình chữ nhật với chiều cao âm.
     #[test]
+    #[should_panic]
     fn negative_height() {
         let _rect = Rectangle::new(10, -10);
     }

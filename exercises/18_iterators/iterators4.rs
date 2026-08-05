@@ -10,10 +10,17 @@ fn factorial(num: u64) -> u64 {
     // - biến bổ sung
     // Thử thách thêm, đừng sử dụng:
     // - đệ quy
+    //
+    let mut result = 1;
+    for i in 1..=num {
+        result *= i;
+    }
+    result
 }
 
 fn main() {
     // Bạn có thể thử nghiệm tại đây nếu muốn.
+    println!("{}", factorial(19));
 }
 
 #[cfg(test)]

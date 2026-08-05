@@ -48,7 +48,7 @@ impl PositiveNonzeroInteger {
 
 // TODO: Thêm kiểu trả về đúng `Result<(), Box<dyn ???>>`. Ta có thể dùng gì
 // để mô tả cả hai lỗi? Có trait nào mà cả hai lỗi đều triển khai không?
-fn main() {
+fn main() -> Result<(), Box<dyn Error>> {
     let pretend_user_input = "42";
     let x: i64 = pretend_user_input.parse()?;
     println!("output={:?}", PositiveNonzeroInteger::new(x)?);

@@ -14,10 +14,12 @@ mod tests {
     // TODO: Nhập `is_even`. Bạn có thể dùng wildcard để nhập mọi thứ trong
     // module bên ngoài.
 
+    use crate::is_even;
+
     #[test]
     fn you_can_assert() {
         // TODO: Kiểm thử hàm `is_even` với một vài giá trị.
-        assert!();
-        assert!();
+        assert!(is_even(2));
+        assert!(is_even(10));
     }
 }

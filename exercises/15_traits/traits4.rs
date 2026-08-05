@@ -11,12 +11,13 @@ impl Licensed for SomeSoftware {}
 impl Licensed for OtherSoftware {}
 
 // TODO: Sửa lỗi biên dịch chỉ bằng cách thay đổi chữ ký của hàm này.
-fn compare_license_types(software1: ???, software2: ???) -> bool {
+fn compare_license_types(software1: impl Licensed, software2: impl Licensed) -> bool {
     software1.licensing_info() == software2.licensing_info()
 }
 
 fn main() {
     // Bạn có thể thử nghiệm tại đây.
+    assert!(compare_license_types(SomeSoftware, OtherSoftware));
 }
 
 #[cfg(test)]

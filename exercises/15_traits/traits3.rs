@@ -3,7 +3,9 @@ trait Licensed {
     // các struct bên dưới có thể chia sẻ hành vi mặc định đó
     // mà không cần lặp lại hàm.
     // Thông tin giấy phép mặc định nên là chuỗi "Default license".
-    fn licensing_info(&self) -> String;
+    fn licensing_info(&self) -> String {
+        String::from("Default license")
+    }
 }
 
 struct SomeSoftware {
@@ -19,6 +21,12 @@ impl Licensed for OtherSoftware {} // Đừng sửa dòng này.
 
 fn main() {
     // Bạn có thể thử nghiệm tại đây.
+    let some_software = SomeSoftware { version_number: 1 };
+    let other_software = OtherSoftware {
+        version_number: "v2.0.0".to_string(),
+    };
+    println!("SomeSoftware: {}", some_software.licensing_info());
+    println!("OtherSoftware: {}", other_software.licensing_info());
 }
 
 #[cfg(test)]

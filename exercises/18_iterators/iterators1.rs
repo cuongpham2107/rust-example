@@ -13,13 +13,13 @@ mod tests {
         let my_fav_fruits = ["banana", "custard apple", "avocado", "peach", "raspberry"];
 
         // TODO: Tạo một iterator từ mảng.
-        let mut fav_fruits_iterator = todo!();
+        let mut fav_fruits_iterator = my_fav_fruits.iter(); // iter => tạo ra một iterator từ mảng
 
-        assert_eq!(fav_fruits_iterator.next(), Some(&"banana"));
-        assert_eq!(fav_fruits_iterator.next(), todo!()); // TODO: Thay thế `todo!()`
+        assert_eq!(fav_fruits_iterator.next(), Some(&"banana")); // phần tử tiếp theo có giá trị `Some(&"banana")`
+        assert_eq!(fav_fruits_iterator.next(), Some(&"custard apple")); // TODO: Thay thế `todo!()`
         assert_eq!(fav_fruits_iterator.next(), Some(&"avocado"));
-        assert_eq!(fav_fruits_iterator.next(), todo!()); // TODO: Thay thế `todo!()`
+        assert_eq!(fav_fruits_iterator.next(), Some(&"peach")); // TODO: Thay thế `todo!()`
         assert_eq!(fav_fruits_iterator.next(), Some(&"raspberry"));
-        assert_eq!(fav_fruits_iterator.next(), todo!()); // TODO: Thay thế `todo!()`
+        assert_eq!(fav_fruits_iterator.next(), None); // TODO: Thay thế `todo!()`
     }
 }

@@ -6,10 +6,13 @@ trait AppendBar {
 
 impl AppendBar for String {
     // TODO: Triển khai `AppendBar` cho kiểu `String`.
+    fn append_bar(self) -> Self {
+        self + "Bar"
+    }
 }
 
 fn main() {
-    let s = String::from("Foo");
+    let s = String::from("Foo ");
     let s = s.append_bar();
     println!("s: {s}");
 }

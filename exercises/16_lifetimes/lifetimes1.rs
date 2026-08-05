@@ -4,16 +4,12 @@
 // và không sở hữu dữ liệu của chính nó. Điều gì xảy ra nếu chủ sở hữu ra khỏi phạm vi?
 
 // TODO: Sửa lỗi biên dịch bằng cách cập nhật chữ ký hàm.
-fn longest(x: &str, y: &str) -> &str {
-    if x.len() > y.len() {
-        x
-    } else {
-        y
-    }
+fn longest<'t>(x: &'t str, y: &'t str) -> &'t str {
+    if x.len() > y.len() { x } else { y }
 }
 
 fn main() {
-    // Bạn có thể thử nghiệm tại đây nếu muốn.
+    println!("{}", longest("abcd", "cungd"));
 }
 
 #[cfg(test)]

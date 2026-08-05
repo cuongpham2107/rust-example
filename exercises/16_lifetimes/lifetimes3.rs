@@ -1,9 +1,9 @@
 // Lifetime cũng cần thiết khi struct chứa tham chiếu.
 
 // TODO: Sửa các lỗi biên dịch về struct.
-struct Book {
-    author: &str,
-    title: &str,
+struct Book<'t> {
+    author: &'t str,
+    title: &'t str,
 }
 
 fn main() {

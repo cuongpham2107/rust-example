@@ -11,21 +11,39 @@ enum DivisionError {
 // TODO: Tính `a` chia cho `b` nếu `a` chia hết cho `b`.
 // Ngược lại, trả về lỗi phù hợp.
 fn divide(a: i64, b: i64) -> Result<i64, DivisionError> {
-    todo!();
+    if b == 0 {
+        return Err(DivisionError::DivideByZero);
+    }
+    if a == i64::MIN && b == -1 {
+        return Err(DivisionError::IntegerOverflow);
+    }
+    if a % b != 0 {
+        return Err(DivisionError::NotDivisible);
+    }
+    Ok(a / b)
 }
 
 // TODO: Thêm kiểu trả về đúng và hoàn thành thân hàm.
 // Đầu ra mong muốn: `Ok([1, 11, 1426, 3])`
-fn result_with_list() {
+// `collect()` ở đây chuyển iterator `Result<i64, E>` thành `Result<Vec<i64>, E>`.
+// Cơ chế: nếu TẤT CẢ item đều là `Ok(v)` → gom các `v` vào Vec, bọc trong `Ok`.
+//         nếu CÓ MỘT item là `Err(e)` → dừng ngay, trả về `Err(e)` đầu tiên.
+// Dùng khi muốn "fail fast": hoặc lấy hết kết quả, hoặc báo lỗi.
+fn result_with_list() -> Result<Vec<i64>, DivisionError> {
     let numbers = [27, 297, 38502, 81];
     let division_results = numbers.into_iter().map(|n| divide(n, 27));
+    division_results.collect()
 }
 
 // TODO: Thêm kiểu trả về đúng và hoàn thành thân hàm.
 // Đầu ra mong muốn: `[Ok(1), Ok(11), Ok(1426), Ok(3)]`
-fn list_of_results() {
+// `collect()` ở đây chuyển iterator `Result<i64, E>` thành `Vec<Result<i64, E>>`.
+// Cơ chế: giữ nguyên từng `Ok`/`Err` vào vector, KHÔNG kiểm tra lỗi.
+// Dùng khi muốn xử lý riêng từng kết quả (biết dòng nào lỗi, không bỏ sót).
+fn list_of_results() -> Vec<Result<i64, DivisionError>> {
     let numbers = [27, 297, 38502, 81];
     let division_results = numbers.into_iter().map(|n| divide(n, 27));
+    division_results.collect()
 }
 
 fn main() {
