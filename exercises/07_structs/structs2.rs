@@ -22,7 +22,17 @@ fn create_order_template() -> Order {
 }
 
 fn main() {
-    // Bạn có thể tùy ý thử nghiệm ở đây.
+    // Cú pháp cập nhật struct: copy field từ template, chỉ override field cần đổi
+    let template = create_order_template();
+    println!("Template: {:?}", template);
+
+    // ..template copy tất cả field từ template, chỉ ghi đè name và count
+    let your_order = Order {
+        name: String::from("Hacker in Rust"),
+        count: 1,
+        ..template  // copy phần còn lại từ template
+    };
+    println!("Your order: {:?}", your_order);
 }
 
 #[cfg(test)]

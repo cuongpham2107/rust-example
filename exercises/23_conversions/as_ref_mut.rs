@@ -5,24 +5,36 @@
 // Lấy số byte (không phải số ký tự) trong đối số đã cho
 // (`.len()` trả về số byte trong một chuỗi).
 // TODO: Thêm trait `AsRef` một cách phù hợp làm trait bound.
-fn byte_counter<T>(arg: T) -> usize {
+fn byte_counter<T: AsRef<str>>(arg: T) -> usize {
     arg.as_ref().len()
 }
 
 // Lấy số ký tự (không phải số byte) trong đối số đã cho.
-// TODO: Thêm trait `AsRef` một cách phù hợp làm trait bound.
-fn char_counter<T>(arg: T) -> usize {
+fn char_counter<T: AsRef<str>>(arg: T) -> usize {
     arg.as_ref().chars().count()
 }
 
 // Bình phương một số bằng cách sử dụng `as_mut()`.
-// TODO: Thêm trait bound phù hợp.
-fn num_sq<T>(arg: &mut T) {
-    // TODO: Triển khai thân hàm.
+fn num_sq<T: AsMut<u32>>(arg: &mut T) {
+    let num = arg.as_mut();
+    *num = (*num).pow(2);
 }
 
 fn main() {
-    // Bạn có thể tùy ý thử nghiệm ở đây.
+    // AsRef: chuyển &T → &U với chi phí thấp (không clone)
+    // Cả &str và String đều impl AsRef<str> → hàm generic dùng được cả 2
+    let s1 = "Café au lait"; // &str
+    let s2 = String::from("Cafe au lait"); // String
+
+    // TODO: byte_counter & char_counter chưa có trait bound → sẽ compile sau khi sửa
+    // println!("&str  : {} bytes, {} chars", byte_counter(s1), char_counter(s1));
+    // println!("String: {} bytes, {} chars", byte_counter(&s2), char_counter(&s2));
+
+    // AsMut: cho phép mượn mutable qua tham chiếu
+    // TODO: hoàn thành num_sq trước khi chạy demo bên dưới
+    // let mut num = Box::new(7u32);
+    // num_sq(&mut num);
+    // println!("After (7²): {}", num);
 }
 
 #[cfg(test)]

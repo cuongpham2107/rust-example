@@ -38,7 +38,25 @@ impl Package {
 }
 
 fn main() {
-    // Bạn có thể tùy ý thử nghiệm ở đây.
+    // Struct + impl: đóng gói dữ liệu và logic trong cùng 1 kiểu
+    let pkg = Package::new(
+        String::from("Vietnam"),
+        String::from("Japan"),
+        500,
+    );
+
+    println!("Package: {:?}", pkg);
+    println!("Is international? {}", pkg.is_international());  // true (khác nước)
+    println!("Shipping fee: {} cents", pkg.get_fees(3));       // 500g × 3 = 1500
+
+    // Gói nội địa
+    let local = Package::new(
+        String::from("Vietnam"),
+        String::from("Vietnam"),
+        200,
+    );
+    println!("Local package international? {}", local.is_international()); // false
+    println!("Local shipping fee: {} cents", local.get_fees(5)); // 200g × 5 = 1000
 }
 
 #[cfg(test)]

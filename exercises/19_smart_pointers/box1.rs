@@ -12,18 +12,18 @@
 // TODO: Sử dụng `Box` trong định nghĩa enum để code biên dịch được.
 #[derive(PartialEq, Debug)]
 enum List {
-    Cons(i32, List),
+    Cons(i32, Box<List>),
     Nil,
 }
 
 // TODO: Tạo một cons list rỗng.
 fn create_empty_list() -> List {
-    todo!()
+    List::Nil
 }
 
 // TODO: Tạo một cons list không rỗng.
 fn create_non_empty_list() -> List {
-    todo!()
+    List::Cons(42, Box::new(List::Cons(53, Box::new(List::Nil))))
 }
 
 fn main() {

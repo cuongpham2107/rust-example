@@ -24,6 +24,8 @@ fn main() {
     for handle in handles {
         // TODO: Thu thập kết quả của tất cả các luồng vào vector `results`.
         // Sử dụng struct `JoinHandle` được trả về bởi `thread::spawn`.
+        let result = handle.join().unwrap();
+        results.push(result);
     }
 
     if results.len() != 10 {

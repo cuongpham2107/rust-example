@@ -58,7 +58,27 @@ impl State {
 }
 
 fn main() {
-    // Bạn có thể tùy ý thử nghiệm ở đây.
+    // Enum + match = state machine pattern: mỗi message kích hoạt 1 hành động
+    let mut state = State {
+        width: 0, height: 0,
+        position: Point { x: 0, y: 0 },
+        message: String::from("initial"),
+        color: (0, 0, 0),
+        quit: false,
+    };
+
+    println!("Before: {:?}x{:?} at ({},{}), color={:?}",
+        state.width, state.height, state.position.x, state.position.y, state.color);
+
+    state.process(Message::Resize { width: 800, height: 600 });
+    state.process(Message::Move(Point { x: 100, y: 200 }));
+    state.process(Message::ChangeColor(255, 128, 0));
+    state.process(Message::Echo(String::from("Window resized!")));
+    state.process(Message::Quit);
+
+    println!("After:  {:?}x{:?} at ({},{}), color={:?}, msg={:?}, quit={}",
+        state.width, state.height, state.position.x, state.position.y,
+        state.color, state.message, state.quit);
 }
 
 #[cfg(test)]

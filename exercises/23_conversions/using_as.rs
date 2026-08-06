@@ -5,7 +5,8 @@
 fn average(values: &[f64]) -> f64 {
     let total = values.iter().sum::<f64>();
     // TODO: Thực hiện một chuyển đổi trước khi chia.
-    total / values.len()
+    let len = values.len() as f64;
+    total / len
 }
 
 fn main() {

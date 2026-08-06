@@ -6,7 +6,8 @@
 
 fn main() {
     // TODO: Sửa lint Clippy ở dòng này.
-    let pi = 3.14;
+    // let pi = 3.14;
+    let pi = std::f32::consts::PI;
     let radius: f32 = 5.0;
 
     let area = pi * radius.powi(2);

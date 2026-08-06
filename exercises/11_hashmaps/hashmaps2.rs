@@ -39,10 +39,25 @@ fn fruit_basket(basket: &mut HashMap<Fruit, u32>) {
 }
 
 fn main() {
-    // Bạn có thể tùy ý thử nghiệm ở đây.
+    // HashMap với Enum key: kiểu dữ liệu nào cũng làm key được miễn có Hash + Eq
     let mut basket = HashMap::new();
+    basket.insert(Fruit::Apple, 4);
+    basket.insert(Fruit::Mango, 2);
+    basket.insert(Fruit::Lychee, 5);
+
+    println!("=== Before adding missing fruits ===");
+    for (fruit, count) in &basket {
+        println!("  {:?}: {}", fruit, count);
+    }
+
+    // Thêm các loại trái cây còn thiếu
     fruit_basket(&mut basket);
-    println!("{:?}", basket);
+
+    println!("\n=== After fruit_basket() ===");
+    for (fruit, count) in &basket {
+        println!("  {:?}: {}", fruit, count);
+    }
+    println!("Total: {} fruits of {} types", basket.values().sum::<u32>(), basket.len());
 }
 
 #[cfg(test)]

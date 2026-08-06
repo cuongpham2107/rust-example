@@ -22,11 +22,25 @@ fn fruit_basket() -> HashMap<String, u32> {
 }
 
 fn main() {
-    // Bạn có thể tùy ý thử nghiệm ở đây.
-    let basket = fruit_basket();
+    // HashMap<K,V>: key-value map. insert thêm, get lấy giá trị
+    let mut basket = HashMap::new();
+    basket.insert(String::from("banana"), 2);
+    basket.insert(String::from("apple"), 3);
+    basket.insert(String::from("mango"), 1);
+
+    println!("=== Fruit Basket ===");
     for (fruit, count) in &basket {
-        println!("{}: {}", fruit, count);
+        println!("  {}: {}", fruit, count);
     }
+    println!("Total fruits: {}", basket.values().sum::<u32>());
+    println!("Has banana? {}", basket.contains_key("banana"));
+    println!("Apple count: {:?}", basket.get("apple")); // Some(&3)
+
+    // Lấy giá trị rồi sửa
+    if let Some(count) = basket.get_mut("apple") {
+        *count += 2; // thêm 2 quả táo
+    }
+    println!("After adding 2 apples: {:?}", basket.get("apple")); // Some(&5)
 }
 
 #[cfg(test)]

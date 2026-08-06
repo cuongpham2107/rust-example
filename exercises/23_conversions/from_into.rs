@@ -34,7 +34,23 @@ impl Default for Person {
 // 5. Phân tích phần tử thứ hai từ thao tác tách thành `u8` làm tuổi.
 // 6. Nếu phân tích tuổi thất bại, trả về giá trị mặc định của `Person`.
 impl From<&str> for Person {
-    fn from(s: &str) -> Self {}
+    fn from(s: &str) -> Self {
+        let parts: Vec<&str> = s.split(',').collect();
+        if parts.len() != 2 {
+            return Person::default();
+        }
+        let name = parts[0];
+        if name.is_empty() {
+            return Person::default();
+        }
+        let Ok(age) = parts[1].parse::<u8>() else {
+            return Person::default();
+        };
+        Person {
+            name: name.to_string(),
+            age,
+        }
+    }
 }
 
 fn main() {

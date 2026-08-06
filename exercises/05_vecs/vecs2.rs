@@ -23,7 +23,7 @@ fn vec_map(input: &[i32]) -> Vec<i32> {
     // rỗng.
     // Xem ví dụ trong hàm `vec_map_example` ở trên.
     // input.iter().map(|element| *element * 2).collect()
-    input.iter().map(|e| *e + 2).collect()
+    input.iter().map(|e| *e * 2).collect()
 }
 
 fn main() {

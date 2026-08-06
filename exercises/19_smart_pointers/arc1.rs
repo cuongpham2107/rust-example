@@ -24,12 +24,13 @@ fn main() {
 
     // TODO: Định nghĩa `shared_numbers` bằng cách sử dụng `Arc`.
     // let shared_numbers = ???;
-
+    let shared_numbers = Arc::new(numbers);
     let mut join_handles = Vec::new();
 
     for offset in 0..8 {
         // TODO: Định nghĩa `child_numbers` bằng cách sử dụng `shared_numbers`.
         // let child_numbers = ???;
+        let child_numbers = Arc::clone(&shared_numbers);
 
         let handle = thread::spawn(move || {
             let sum: u32 = child_numbers.iter().filter(|&&n| n % 8 == offset).sum();

@@ -17,7 +17,17 @@ struct ColorTupleStruct(
 struct UnitStruct;
 
 fn main() {
-    // Bạn có thể tùy ý thử nghiệm ở đây.
+    // 1. Regular Struct: truy cập field bằng tên
+    let red = ColorRegularStruct { red: 255, green: 0, blue: 0 };
+    println!("Red: r={} g={} b={}", red.red, red.green, red.blue);
+
+    // 2. Tuple Struct: truy cập field bằng index
+    let blue = ColorTupleStruct(0, 0, 255);
+    println!("Blue: r={} g={} b={}", blue.0, blue.1, blue.2);
+
+    // 3. Unit Struct: không có field, thường dùng làm marker
+    let unit = UnitStruct;
+    println!("Unit struct: {:?}", unit);
 }
 
 #[cfg(test)]
