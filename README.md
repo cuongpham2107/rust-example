@@ -1,14 +1,14 @@
-# TUI Quản Lý Sản Phẩm - Ứng dụng CRUD giao diện dòng lệnh bằng Rust
+## TUI Quản Lý Sản Phẩm - Ứng dụng CRUD giao diện dòng lệnh bằng Rust
 
 Ứng dụng **quản lý sản phẩm** chạy trên terminal, xây dựng với [Ratatui](https://ratatui.rs/) và [Crossterm](https://github.com/crossterm-rs/crossterm).
 
-## 🚀 Chạy nhanh
+### 🚀 Chạy nhanh
 
 ```bash
 cargo run
 ```
 
-## 🎮 Điều khiển
+### 🎮 Điều khiển
 
 | Màn hình | Phím | Hành động |
 |----------|------|-----------|
@@ -28,7 +28,7 @@ cargo run
 | **Xác nhận xoá** | `y` | Xác nhận xoá |
 | | `n` | Huỷ, quay lại chi tiết |
 
-## 🧱 Kiến trúc
+### 🧱 Kiến trúc
 
 ```
 main.rs              ← vòng lặp chính, kết nối tất cả module
@@ -55,7 +55,7 @@ main.rs              ← vòng lặp chính, kết nối tất cả module
      └── footer.rs   ← Hiển thị key hints theo từng màn hình
 ```
 
-### Luồng dữ liệu
+#### Luồng dữ liệu
 
 ```
 ┌─────────┐    vẽ     ┌──────────┐    sự kiện    ┌───────────┐
@@ -79,9 +79,9 @@ main.rs              ← vòng lặp chính, kết nối tất cả module
    - `update()` → route đến handler tương ứng: `handle_product_list`, `handle_product_form`, ...
 4. **Tui.exit()** khôi phục terminal về trạng thái bình thường
 
-## 📦 Chi tiết từng module
+### 📦 Chi tiết từng module
 
-### `src/app.rs` — Trạng thái ứng dụng
+#### `src/app.rs` — Trạng thái ứng dụng
 
 ```rust
 pub enum Screen {
@@ -101,7 +101,7 @@ pub struct App {
 }
 ```
 
-### `src/models/product.rs` — Model sản phẩm
+#### `src/models/product.rs` — Model sản phẩm
 
 ```rust
 pub struct Product {
@@ -112,7 +112,7 @@ pub struct Product {
 }
 ```
 
-### `src/store/product_store.rs` — Kho dữ liệu
+#### `src/store/product_store.rs` — Kho dữ liệu
 
 CRUD trên `Vec<Product>`:
 
@@ -122,7 +122,7 @@ CRUD trên `Vec<Product>`:
 - `update(id, name, price, desc) → bool` — cập nhật sản phẩm
 - `delete(id) → Option<Product>` — xoá sản phẩm
 
-### `src/ui.rs` — Router render
+#### `src/ui.rs` — Router render
 
 ```rust
 match app.current_screen {
@@ -136,7 +136,7 @@ match app.current_screen {
 
 Layout: `Header (3 dòng) | Nội dung (Min) | Footer (3 dòng)`
 
-### `src/update.rs` — Router phím
+#### `src/update.rs` — Router phím
 
 ```rust
 match app.current_screen {
@@ -148,14 +148,14 @@ match app.current_screen {
 }
 ```
 
-### `src/pages/product_list.rs` — Bảng sản phẩm
+#### `src/pages/product_list.rs` — Bảng sản phẩm
 
 Dùng `Table` widget của ratatui:
 - `row_highlight_style` làm nổi bật dòng được chọn
 - `highlight_symbol ">> "` đánh dấu dòng active
 - `TableState` được lưu trong `App` → không bị reset khi render lại
 
-### `src/pages/product_form.rs` — Form nhập liệu
+#### `src/pages/product_form.rs` — Form nhập liệu
 
 3 ô nhập (tên, giá, mô tả), active field được highlight màu cyan:
 - `Tab` / `BackTab` chuyển giữa các ô
@@ -163,13 +163,13 @@ Dùng `Table` widget của ratatui:
 - `Char(c)` thêm ký tự vào field đang active
 - `Enter` parse giá thành `f64`, kiểm tra tên không rỗng → lưu
 
-### `src/pages/delete_confirm.rs` — Popup xác nhận
+#### `src/pages/delete_confirm.rs` — Popup xác nhận
 
 Popup centered với nền mờ (DarkGray) + `Clear` widget:
 - Hiển thị tên + ID + giá sản phẩm
 - `y` xoá, `n` quay lại detail
 
-## 🔧 Tech Stack
+### 🔧 Tech Stack
 
 | Thư viện | Phiên bản | Vai trò |
 |----------|-----------|---------|
@@ -178,7 +178,7 @@ Popup centered với nền mờ (DarkGray) + `Clear` widget:
 | [anyhow](https://crates.io/crates/anyhow) | 1.0.104 | Xử lý lỗi linh hoạt |
 | [color-eyre](https://crates.io/crates/color-eyre) | 0.6.5 | Báo cáo lỗi có màu sắc |
 
-## 📐 Các pattern Rust đáng chú ý
+### 📐 Các pattern Rust đáng chú ý
 
 | Pattern | File | Mô tả |
 |---------|------|-------|
@@ -191,7 +191,7 @@ Popup centered với nền mờ (DarkGray) + `Clear` widget:
 | **In-memory Store** | `product_store.rs` | `Vec<Product>` + auto-increment `next_id` |
 | **Match guard** | `update.rs` | `KeyCode::Char('c') if modifiers == CONTROL` |
 
-## 🔌 Mở rộng
+### 🔌 Mở rộng
 
 Từ nền tảng này, có thể mở rộng thành:
 - **Lưu file JSON**: serialize `Vec<Product>` với `serde_json`, load/save khi start/exit
