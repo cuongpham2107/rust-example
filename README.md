@@ -1,42 +1,42 @@
-# TUI Quan Ly San Pham - Ung dung CRUD giao dien dong lenh bang Rust
+# TUI Quản Lý Sản Phẩm - Ứng dụng CRUD giao diện dòng lệnh bằng Rust
 
-Ung dung **quan ly san pham** chay tren terminal, xay dung voi [Ratatui](https://ratatui.rs/) va [Crossterm](https://github.com/crossterm-rs/crossterm).
+Ứng dụng **quản lý sản phẩm** chạy trên terminal, xây dựng với [Ratatui](https://ratatui.rs/) và [Crossterm](https://github.com/crossterm-rs/crossterm).
 
-## 🚀 Chay nhanh
+## 🚀 Chạy nhanh
 
 ```bash
 cargo run
 ```
 
-## 🎮 Dieu khien
+## 🎮 Điều khiển
 
-| Man hinh | Phim | Hanh dong |
+| Màn hình | Phím | Hành động |
 |----------|------|-----------|
-| **Danh sach** | `j` / `↓` | Chon xuong |
-| | `k` / `↑` | Chon len |
-| | `a` | Them san pham moi |
-| | `Enter` | Xem chi tiet |
-| | `q` / `Esc` | Thoat |
-| **Form nhap** | `Tab` / `Shift+Tab` | Chuyen o nhap (ten → gia → mo ta) |
-| | Go text | Nhap du lieu |
-| | `Backspace` | Xoa ky tu |
-| | `Enter` | Luu san pham |
-| | `Esc` | Huy, quay lai danh sach |
-| **Chi tiet** | `e` | Sua san pham |
-| | `d` | Xoa san pham |
-| | `Esc` | Quay lai danh sach |
-| **Xac nhan xoa** | `y` | Xac nhan xoa |
-| | `n` | Huy, quay lai chi tiet |
+| **Danh sách** | `j` / `↓` | Chọn xuống |
+| | `k` / `↑` | Chọn lên |
+| | `a` | Thêm sản phẩm mới |
+| | `Enter` | Xem chi tiết |
+| | `q` / `Esc` | Thoát |
+| **Form nhập** | `Tab` / `Shift+Tab` | Chuyển ô nhập (tên → giá → mô tả) |
+| | Gõ text | Nhập dữ liệu |
+| | `Backspace` | Xoá ký tự |
+| | `Enter` | Lưu sản phẩm |
+| | `Esc` | Huỷ, quay lại danh sách |
+| **Chi tiết** | `e` | Sửa sản phẩm |
+| | `d` | Xoá sản phẩm |
+| | `Esc` | Quay lại danh sách |
+| **Xác nhận xoá** | `y` | Xác nhận xoá |
+| | `n` | Huỷ, quay lại chi tiết |
 
-## 🧱 Kien truc
+## 🧱 Kiến trúc
 
 ```
-main.rs              ← vong lap chinh, ket noi tat ca module
- ├── tui.rs          ← quan ly terminal (raw mode, alternate screen, panic hook)
- ├── event.rs        ← bat su kien (ban phim, chuot, resize, tick dinh ky)
- ├── app.rs          ← trang thai ung dung (screen, form, list_state)
- ├── ui.rs           ← router render → chon page theo current_screen
- ├── update.rs       ← router phim → xu ly theo tung man hinh
+main.rs              ← vòng lặp chính, kết nối tất cả module
+ ├── tui.rs          ← quản lý terminal (raw mode, alternate screen, panic hook)
+ ├── event.rs        ← bắt sự kiện (bàn phím, chuột, resize, tick định kỳ)
+ ├── app.rs          ← trạng thái ứng dụng (screen, form, list_state)
+ ├── ui.rs           ← router render → chọn page theo current_screen
+ ├── update.rs       ← router phím → xử lý theo từng màn hình
  │
  ├── models/
  │   └── product.rs  ← Product { id, name, price, description }
@@ -45,63 +45,63 @@ main.rs              ← vong lap chinh, ket noi tat ca module
  │   └── product_store.rs  ← In-memory CRUD (Vec<Product>)
  │
  ├── pages/
- │   ├── product_list.rs   ← Bang danh sach san pham (Table + TableState)
- │   ├── product_form.rs   ← Form nhap lieu them/sua san pham
- │   ├── product_detail.rs ← Xem chi tiet san pham
- │   └── delete_confirm.rs ← Popup xac nhan xoa
+ │   ├── product_list.rs   ← Bảng danh sách sản phẩm (Table + TableState)
+ │   ├── product_form.rs   ← Form nhập liệu thêm/sửa sản phẩm
+ │   ├── product_detail.rs ← Xem chi tiết sản phẩm
+ │   └── delete_confirm.rs ← Popup xác nhận xoá
  │
  └── widgets/
-     ├── header.rs   ← Thanh tieu de "QUAN LY SAN PHAM"
-     └── footer.rs   ← Hien thi key hints theo tung man hinh
+     ├── header.rs   ← Thanh tiêu đề "QUẢN LÝ SẢN PHẨM"
+     └── footer.rs   ← Hiển thị key hints theo từng màn hình
 ```
 
-### Luong du lieu
+### Luồng dữ liệu
 
 ```
-┌─────────┐    ve     ┌──────────┐    su kien    ┌───────────┐
+┌─────────┐    vẽ     ┌──────────┐    sự kiện    ┌───────────┐
 │  ui.rs  │◄──────────│  main.rs │──────────────►│ event.rs  │
-│ (router │           │ (vong    │               │ (mpsc     │
-│  →pages)│           │  lap)    │               │  channel) │
+│ (router │           │ (vòng    │               │ (mpsc     │
+│  →pages)│           │  lặp)    │               │  channel) │
 └─────────┘           └────┬─────┘               └───────────┘
                            │
-                           │ cap nhat
+                           │ cập nhật
                            ▼
                       ┌─────────┐
                       │update.rs│──► app.rs (navigate/form/crud)
                       └─────────┘
 ```
 
-1. **main.rs** khoi tao `App`, `Terminal`, `EventHandler`, `Tui`
-2. **Tui.enter()** bat raw mode + alternate screen, dat panic hook
-3. Vong lap chinh:
-   - `tui.draw()` → `ui::render()` — route den page tuong ung voi `app.current_screen`
-   - `events.next()` → chan doi su kien tiep theo tu luong nen
-   - `update()` → route den handler tuong ung: `handle_product_list`, `handle_product_form`, ...
-4. **Tui.exit()** khoi phuc terminal ve trang thai binh thuong
+1. **main.rs** khởi tạo `App`, `Terminal`, `EventHandler`, `Tui`
+2. **Tui.enter()** bật raw mode + alternate screen, đặt panic hook
+3. Vòng lặp chính:
+   - `tui.draw()` → `ui::render()` — route đến page tương ứng với `app.current_screen`
+   - `events.next()` → chặn đợi sự kiện tiếp theo từ luồng nền
+   - `update()` → route đến handler tương ứng: `handle_product_list`, `handle_product_form`, ...
+4. **Tui.exit()** khôi phục terminal về trạng thái bình thường
 
-## 📦 Chi tiet tung module
+## 📦 Chi tiết từng module
 
-### `src/app.rs` — Trang thai ung dung
+### `src/app.rs` — Trạng thái ứng dụng
 
 ```rust
 pub enum Screen {
     ProductList,
     ProductForm(FormMode),    // Add | Edit(id)
-    ProductDetail(usize),     // id san pham
-    DeleteConfirm(usize),     // id san pham
+    ProductDetail(usize),     // id sản phẩm
+    DeleteConfirm(usize),     // id sản phẩm
     Exiting,
 }
 
 pub struct App {
     pub should_quit: bool,
-    pub current_screen: Screen,   // man hinh hien tai → ui router
-    pub form: FormState,          // du lieu form dang nhap
-    pub store: ProductStore,      // kho du lieu in-memory
-    pub list_state: TableState,   // trang thai chon dong trong bang
+    pub current_screen: Screen,   // màn hình hiện tại → ui router
+    pub form: FormState,          // dữ liệu form đang nhập
+    pub store: ProductStore,      // kho dữ liệu in-memory
+    pub list_state: TableState,   // trạng thái chọn dòng trong bảng
 }
 ```
 
-### `src/models/product.rs` — Model san pham
+### `src/models/product.rs` — Model sản phẩm
 
 ```rust
 pub struct Product {
@@ -112,15 +112,15 @@ pub struct Product {
 }
 ```
 
-### `src/store/product_store.rs` — Kho du lieu
+### `src/store/product_store.rs` — Kho dữ liệu
 
-CRUD tren `Vec<Product>`:
+CRUD trên `Vec<Product>`:
 
-- `list() → &[Product]` — lay toan bo danh sach
-- `find_by_id(id) → Option<&Product>` — tim theo ID
-- `add(name, price, desc) → &Product` — them san pham moi, tu sinh ID
-- `update(id, name, price, desc) → bool` — cap nhat san pham
-- `delete(id) → Option<Product>` — xoa san pham
+- `list() → &[Product]` — lấy toàn bộ danh sách
+- `find_by_id(id) → Option<&Product>` — tìm theo ID
+- `add(name, price, desc) → &Product` — thêm sản phẩm mới, tự sinh ID
+- `update(id, name, price, desc) → bool` — cập nhật sản phẩm
+- `delete(id) → Option<Product>` — xoá sản phẩm
 
 ### `src/ui.rs` — Router render
 
@@ -130,13 +130,13 @@ match app.current_screen {
     Screen::ProductForm(_) → ProductForm::render(frame, area, app)
     Screen::ProductDetail(_) → ProductDetail::render(frame, area, app)
     Screen::DeleteConfirm(_) → DeleteConfirm::render(frame, area, app)
-    Screen::Exiting        → (khong ve gi)
+    Screen::Exiting        → (không vẽ gì)
 }
 ```
 
-Layout: `Header (3 dong) | Noi dung (Min) | Footer (3 dong)`
+Layout: `Header (3 dòng) | Nội dung (Min) | Footer (3 dòng)`
 
-### `src/update.rs` — Router phim
+### `src/update.rs` — Router phím
 
 ```rust
 match app.current_screen {
@@ -144,58 +144,58 @@ match app.current_screen {
     Screen::ProductForm(_) → handle_product_form(app, key)
     Screen::ProductDetail(_) → handle_product_detail(app, key)
     Screen::DeleteConfirm(_) → handle_delete_confirm(app, key)
-    Screen::Exiting        → (bo qua)
+    Screen::Exiting        → (bỏ qua)
 }
 ```
 
-### `src/pages/product_list.rs` — Bang san pham
+### `src/pages/product_list.rs` — Bảng sản phẩm
 
-Dung `Table` widget cua ratatui:
-- `row_highlight_style` lam noi bat dong duoc chon
-- `highlight_symbol ">> "` danh dau dong active
-- `TableState` duoc luu trong `App` → khong bi reset khi render lai
+Dùng `Table` widget của ratatui:
+- `row_highlight_style` làm nổi bật dòng được chọn
+- `highlight_symbol ">> "` đánh dấu dòng active
+- `TableState` được lưu trong `App` → không bị reset khi render lại
 
-### `src/pages/product_form.rs` — Form nhap lieu
+### `src/pages/product_form.rs` — Form nhập liệu
 
-3 o nhap (ten, gia, mo ta), active field duoc highlight mau cyan:
-- `Tab` / `BackTab` chuyen giua cac o
-- `Backspace` xoa ky tu
-- `Char(c)` them ky tu vao field dang active
-- `Enter` parse gia thanh `f64`, kiem tra ten khong rong → luu
+3 ô nhập (tên, giá, mô tả), active field được highlight màu cyan:
+- `Tab` / `BackTab` chuyển giữa các ô
+- `Backspace` xoá ký tự
+- `Char(c)` thêm ký tự vào field đang active
+- `Enter` parse giá thành `f64`, kiểm tra tên không rỗng → lưu
 
-### `src/pages/delete_confirm.rs` — Popup xac nhan
+### `src/pages/delete_confirm.rs` — Popup xác nhận
 
-Popup centered voi nen mo (DarkGray) + `Clear` widget:
-- Hien thi ten + ID + gia san pham
-- `y` xoa, `n` quay lai detail
+Popup centered với nền mờ (DarkGray) + `Clear` widget:
+- Hiển thị tên + ID + giá sản phẩm
+- `y` xoá, `n` quay lại detail
 
 ## 🔧 Tech Stack
 
-| Thu vien | Phien ban | Vai tro |
+| Thư viện | Phiên bản | Vai trò |
 |----------|-----------|---------|
 | [ratatui](https://crates.io/crates/ratatui) | 0.30.2 | Render TUI widget |
-| [crossterm](https://crates.io/crates/crossterm) | 0.29.0 | Doc su kien ban phim/chuot, quan ly terminal |
-| [anyhow](https://crates.io/crates/anyhow) | 1.0.104 | Xu ly loi linh hoat |
-| [color-eyre](https://crates.io/crates/color-eyre) | 0.6.5 | Bao cao loi co mau sac |
+| [crossterm](https://crates.io/crates/crossterm) | 0.29.0 | Đọc sự kiện bàn phím/chuột, quản lý terminal |
+| [anyhow](https://crates.io/crates/anyhow) | 1.0.104 | Xử lý lỗi linh hoạt |
+| [color-eyre](https://crates.io/crates/color-eyre) | 0.6.5 | Báo cáo lỗi có màu sắc |
 
-## 📐 Cac pattern Rust dang chu y
+## 📐 Các pattern Rust đáng chú ý
 
-| Pattern | File | Mo ta |
+| Pattern | File | Mô tả |
 |---------|------|-------|
-| **MPSC Channel** | `event.rs` | Giao tiep giua luong su kien va luong chinh |
-| **Panic Hook** | `tui.rs` | Dam bao terminal duoc khoi phuc khi panic |
-| **Enum Router** | `ui.rs` + `update.rs` | Dung `match` enum `Screen` de route render + key handler |
-| **Stateful Widget** | `product_list.rs` | `TableState` luu trong `App`, truyen `&mut` vao render |
-| **Form State** | `app.rs` | 3 field dang String, `active_field` de highlight o dang nhap |
-| **Popup Pattern** | `delete_confirm.rs` | `Clear` + `centered_rect` de ve popup giua man hinh |
+| **MPSC Channel** | `event.rs` | Giao tiếp giữa luồng sự kiện và luồng chính |
+| **Panic Hook** | `tui.rs` | Đảm bảo terminal được khôi phục khi panic |
+| **Enum Router** | `ui.rs` + `update.rs` | Dùng `match` enum `Screen` để route render + key handler |
+| **Stateful Widget** | `product_list.rs` | `TableState` lưu trong `App`, truyền `&mut` vào render |
+| **Form State** | `app.rs` | 3 field dạng String, `active_field` để highlight ô đang nhập |
+| **Popup Pattern** | `delete_confirm.rs` | `Clear` + `centered_rect` để vẽ popup giữa màn hình |
 | **In-memory Store** | `product_store.rs` | `Vec<Product>` + auto-increment `next_id` |
 | **Match guard** | `update.rs` | `KeyCode::Char('c') if modifiers == CONTROL` |
 
-## 🔌 Mo rong
+## 🔌 Mở rộng
 
-Tu nen tang nay, co the mo rong thanh:
-- **Luu file JSON**: serialize `Vec<Product>` voi `serde_json`, load/save khi start/exit
-- **Tim kiem/sap xep**: them o search, filter bang live
-- **Phan trang**: `Constraint::Percentage` + `TableState.offset` cho bang dai
-- **Validation form**: kiem tra gia > 0, ten khong trung lap
-- **Undo/Redo**: luu history thao tac vao `Vec<Action>`
+Từ nền tảng này, có thể mở rộng thành:
+- **Lưu file JSON**: serialize `Vec<Product>` với `serde_json`, load/save khi start/exit
+- **Tìm kiếm/sắp xếp**: thêm ô search, filter bảng live
+- **Phân trang**: `Constraint::Percentage` + `TableState.offset` cho bảng dài
+- **Validation form**: kiểm tra giá > 0, tên không trùng lặp
+- **Undo/Redo**: lưu history thao tác vào `Vec<Action>`
