@@ -5,6 +5,8 @@ use ratatui::{
 
 use crate::app::{App, Screen};
 use crate::pages::{
+    category_form::CategoryForm, category_list::CategoryList,
+    category_select::CategorySelect, delete_category_confirm::DeleteCategoryConfirm,
     delete_confirm::DeleteConfirm, product_detail::ProductDetail, product_form::ProductForm,
     product_list::ProductList,
 };
@@ -34,6 +36,20 @@ pub fn render(app: &mut App, frame: &mut Frame) {
         Screen::DeleteConfirm(_) => {
             let confirm = DeleteConfirm::new();
             confirm.render(frame, layout[1], app);
+        }
+        Screen::CategoryList => {
+            CategoryList::render(frame, layout[1], app);
+        }
+        Screen::CategoryForm(_) => {
+            let form = CategoryForm::new();
+            form.render(frame, layout[1], app);
+        }
+        Screen::CategoryDeleteConfirm(_) => {
+            let confirm = DeleteCategoryConfirm::new();
+            confirm.render(frame, layout[1], app);
+        }
+        Screen::CategorySelect => {
+            CategorySelect::render(frame, layout[1], app);
         }
         Screen::Exiting => {}
     }

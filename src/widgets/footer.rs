@@ -18,41 +18,72 @@ impl Footer {
     pub fn render(&self, frame: &mut Frame, area: Rect, app: &App) {
         let hints = match app.current_screen {
             Screen::ProductList => vec![
-                Span::styled("(a) Them", Style::default().fg(Color::Green)),
+                Span::styled("(a) Thêm", Style::default().fg(Color::Green)),
                 Span::styled(" | ", Style::default().fg(Color::White)),
-                Span::styled("(Enter) Xem chi tiet", Style::default().fg(Color::Cyan)),
+                Span::styled("(Enter) Xem chi tiết", Style::default().fg(Color::Cyan)),
                 Span::styled(" | ", Style::default().fg(Color::White)),
-                Span::styled("(j/k) Di chuyen", Style::default().fg(Color::Yellow)),
+                Span::styled("(c) Danh mục", Style::default().fg(Color::Magenta)),
                 Span::styled(" | ", Style::default().fg(Color::White)),
-                Span::styled("(q) Thoat", Style::default().fg(Color::Red)),
+                Span::styled("(j/k) Di chuyển", Style::default().fg(Color::Yellow)),
+                Span::styled(" | ", Style::default().fg(Color::White)),
+                Span::styled("(q) Thoát", Style::default().fg(Color::Red)),
             ],
             Screen::ProductForm(_) => vec![
-                Span::styled("(Tab) Chuyen o", Style::default().fg(Color::Green)),
+                Span::styled("(Tab) Chuyển ô", Style::default().fg(Color::Green)),
                 Span::styled(" | ", Style::default().fg(Color::White)),
-                Span::styled("(Enter) Luu", Style::default().fg(Color::Cyan)),
+                Span::styled("(c) Chọn danh mục", Style::default().fg(Color::Magenta)),
                 Span::styled(" | ", Style::default().fg(Color::White)),
-                Span::styled("(Esc) Huy", Style::default().fg(Color::Red)),
+                Span::styled("(Enter) Lưu", Style::default().fg(Color::Cyan)),
+                Span::styled(" | ", Style::default().fg(Color::White)),
+                Span::styled("(Esc) Huỷ", Style::default().fg(Color::Red)),
             ],
             Screen::ProductDetail(_) => vec![
-                Span::styled("(e) Sua", Style::default().fg(Color::Green)),
+                Span::styled("(e) Sửa", Style::default().fg(Color::Green)),
                 Span::styled(" | ", Style::default().fg(Color::White)),
-                Span::styled("(d) Xoa", Style::default().fg(Color::Red)),
+                Span::styled("(d) Xoá", Style::default().fg(Color::Red)),
                 Span::styled(" | ", Style::default().fg(Color::White)),
-                Span::styled("(Esc) Quay lai", Style::default().fg(Color::Yellow)),
+                Span::styled("(Esc) Quay lại", Style::default().fg(Color::Yellow)),
             ],
             Screen::DeleteConfirm(_) => vec![
-                Span::styled("(y) Xac nhan xoa", Style::default().fg(Color::Red)),
+                Span::styled("(y) Xác nhận xoá", Style::default().fg(Color::Red)),
                 Span::styled(" | ", Style::default().fg(Color::White)),
-                Span::styled("(n) Huy", Style::default().fg(Color::Green)),
+                Span::styled("(n) Huỷ", Style::default().fg(Color::Green)),
+            ],
+            Screen::CategoryList => vec![
+                Span::styled("(a) Thêm danh mục", Style::default().fg(Color::Green)),
+                Span::styled(" | ", Style::default().fg(Color::White)),
+                Span::styled("(Enter) Sửa", Style::default().fg(Color::Cyan)),
+                Span::styled(" | ", Style::default().fg(Color::White)),
+                Span::styled("(d) Xoá", Style::default().fg(Color::Red)),
+                Span::styled(" | ", Style::default().fg(Color::White)),
+                Span::styled("(j/k) Di chuyển", Style::default().fg(Color::Yellow)),
+                Span::styled(" | ", Style::default().fg(Color::White)),
+                Span::styled("(Esc) Quay lại", Style::default().fg(Color::Yellow)),
+            ],
+            Screen::CategoryForm(_) => vec![
+                Span::styled("(Enter) Lưu", Style::default().fg(Color::Cyan)),
+                Span::styled(" | ", Style::default().fg(Color::White)),
+                Span::styled("(Esc) Huỷ", Style::default().fg(Color::Red)),
+            ],
+            Screen::CategoryDeleteConfirm(_) => vec![
+                Span::styled("(y) Xác nhận xoá", Style::default().fg(Color::Red)),
+                Span::styled(" | ", Style::default().fg(Color::White)),
+                Span::styled("(n) Huỷ", Style::default().fg(Color::Green)),
+            ],
+            Screen::CategorySelect => vec![
+                Span::styled("(j/k) Di chuyển", Style::default().fg(Color::Yellow)),
+                Span::styled(" | ", Style::default().fg(Color::White)),
+                Span::styled("(Enter) Chọn", Style::default().fg(Color::Cyan)),
+                Span::styled(" | ", Style::default().fg(Color::White)),
+                Span::styled("(Esc) Huỷ", Style::default().fg(Color::Red)),
             ],
             Screen::Exiting => vec![Span::styled(
-                "Dang thoat...",
+                "Đang thoát...",
                 Style::default().fg(Color::DarkGray),
             )],
         };
 
-        let footer = Paragraph::new(Line::from(hints))
-            .block(Block::default().borders(Borders::ALL));
+        let footer = Paragraph::new(Line::from(hints)).block(Block::default().borders(Borders::ALL));
 
         frame.render_widget(footer, area);
     }

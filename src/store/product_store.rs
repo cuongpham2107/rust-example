@@ -23,17 +23,30 @@ impl ProductStore {
         self.products.iter().position(|p| p.id == id)
     }
 
-    pub fn add(&mut self, name: String, price: f64, description: String) -> &Product {
+    pub fn add(
+        &mut self,
+        name: String,
+        price: f64,
+        description: String,
+        category_id: Option<usize>,
+    ) -> &Product {
         let id = self.next_id;
         self.next_id += 1;
-        let product = Product::new(id, name, price, description);
+        let product = Product::new(id, name, price, description, category_id);
         self.products.push(product);
         self.products.last().unwrap()
     }
 
-    pub fn update(&mut self, id: usize, name: String, price: f64, description: String) -> bool {
+    pub fn update(
+        &mut self,
+        id: usize,
+        name: String,
+        price: f64,
+        description: String,
+        category_id: Option<usize>,
+    ) -> bool {
         if let Some(idx) = self.index_of(id) {
-            self.products[idx] = Product::new(id, name, price, description);
+            self.products[idx] = Product::new(id, name, price, description, category_id);
             true
         } else {
             false
