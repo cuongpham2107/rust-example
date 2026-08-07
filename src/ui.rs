@@ -1,15 +1,11 @@
 use ratatui::{
     layout::{Constraint, Direction, Layout},
+    style::{Color, Style},
+    widgets::{Block, Borders, Paragraph},
     Frame,
 };
 
-use crate::app::{App, Screen};
-use crate::pages::{
-    category_form::CategoryForm, category_list::CategoryList,
-    category_select::CategorySelect, delete_category_confirm::DeleteCategoryConfirm,
-    delete_confirm::DeleteConfirm, product_detail::ProductDetail, product_form::ProductForm,
-    product_list::ProductList,
-};
+use crate::app::App;
 use crate::widgets::{footer::Footer, header::Header};
 
 pub fn render(app: &mut App, frame: &mut Frame) {
@@ -18,42 +14,14 @@ pub fn render(app: &mut App, frame: &mut Frame) {
         .constraints([Constraint::Length(3), Constraint::Min(0), Constraint::Length(3)])
         .split(frame.area());
 
-    let header = Header::new();
-    header.render(frame, layout[0]);
+    Header::render(frame, layout[0]);
 
-    match app.current_screen {
-        Screen::ProductList => {
-            ProductList::render(frame, layout[1], app);
-        }
-        Screen::ProductForm(_) => {
-            let form = ProductForm::new();
-            form.render(frame, layout[1], app);
-        }
-        Screen::ProductDetail(_) => {
-            let detail = ProductDetail::new();
-            detail.render(frame, layout[1], app);
-        }
-        Screen::DeleteConfirm(_) => {
-            let confirm = DeleteConfirm::new();
-            confirm.render(frame, layout[1], app);
-        }
-        Screen::CategoryList => {
-            CategoryList::render(frame, layout[1], app);
-        }
-        Screen::CategoryForm(_) => {
-            let form = CategoryForm::new();
-            form.render(frame, layout[1], app);
-        }
-        Screen::CategoryDeleteConfirm(_) => {
-            let confirm = DeleteCategoryConfirm::new();
-            confirm.render(frame, layout[1], app);
-        }
-        Screen::CategorySelect => {
-            CategorySelect::render(frame, layout[1], app);
-        }
-        Screen::Exiting => {}
-    }
+    // Nội dung chính — placeholder
+    let content = Paragraph::new("Chào mừng đến với TUI App!\n\nBắt đầu xây dựng ứng dụng của bạn từ đây.")
+        .block(Block::default().borders(Borders::ALL).title("Home"))
+        .style(Style::default().fg(Color::White));
 
-    let footer = Footer::new();
-    footer.render(frame, layout[2], app);
+    frame.render_widget(content, layout[1]);
+
+    Footer::render(frame, layout[2], app);
 }
